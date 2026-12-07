@@ -87,6 +87,7 @@ a.nm svg{width:15px;height:15px;vertical-align:-2px;margin-left:3px}
 .ck{display:inline-block;font-size:12px;line-height:1.6;border-radius:6px;padding:0 6px;margin-left:6px;font-weight:700;white-space:nowrap;vertical-align:1px}
 .ck.ok{background:#2f9e44;color:#fff}.ck.low{background:#e67700;color:#fff}.ck.out{background:var(--low);color:#fff}.ck.none{border:1.5px solid var(--low);color:var(--low)}
 .tag.g{background:#2f9e44}
+.imp{display:grid;gap:6px}.imp textarea{min-height:110px}.imsg{font-size:13px;color:var(--mute);min-height:1.2em}.imsg.bad{color:var(--low)}.imsg.good{color:#2f9e44;font-weight:700}
 .memo{grid-column:1/-1;font-size:14px;white-space:pre-wrap;margin:2px 0 0;color:var(--ink)}
 </style>
 <main class="wrap">
@@ -106,7 +107,7 @@ a.nm svg{width:15px;height:15px;vertical-align:-2px;margin-left:3px}
   <ul id="shopList"></ul>
   <button class="sm" id="copyShop">リストをコピー</button>
 </div></section>
-<div class="wrap foot"><button class="sm" id="mgBtn2">帳面を編集</button><button class="sm" id="bkBtn">バックアップ・復元</button><span id="pwLockArea"></span></div>
+<div class="wrap foot"><button class="sm" id="mgBtn2">帳面を編集</button><button class="sm" id="bkBtn">設定・バックアップ</button><span id="pwLockArea"></span></div>
 
 <style>
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);display:flex;overflow-x:auto;scrollbar-width:none;padding-bottom:env(safe-area-inset-bottom);z-index:10}
@@ -178,7 +179,12 @@ a.nm svg{width:15px;height:15px;vertical-align:-2px;margin-left:3px}
   <div class="acts"><button class="cancel" id="mgClose">閉じる</button><button class="ok" id="mgAdd">この帳面を作る</button></div>
 </div></div>
 <div class="dlg" id="bk" role="dialog" aria-modal="true" aria-labelledby="bkT"><div class="box">
-  <h3 id="bkT">バックアップ・復元</h3>
+  <h3 id="bkT">設定・バックアップ</h3>
+  <h4 style="margin-top:0">レシピ読み込み用の中継URL（任意）</h4>
+  <p class="note">自分用の中継（Cloudflare Workers・無料）を作った場合だけ、そのURLを入れてください。空欄でも無料の公開中継を使って読み込みを試します。</p>
+  <div class="f" style="margin-bottom:6px"><label class="w">中継URL<input id="pxUrl" type="text" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://〜.workers.dev"></label></div>
+  <button class="sm" id="pxSave">中継URLを保存</button>
+  <h4>バックアップ・復元</h4>
   <p class="note">データはこの携帯の中だけに保存されています。機種変更やアプリの消去に備えて、ときどき「ファイルに保存」しておいてください。パスワードは暗号化されたまま入ります。</p>
   <div class="acts" style="margin:0 0 14px"><button class="ok" id="bkFile">ファイルに保存</button><label class="sm" style="display:inline-flex;align-items:center;height:46px;border-radius:12px;padding:0 16px;font-weight:800">ファイルから復元<input type="file" id="bkIn" accept=".json,application/json,text/plain" hidden></label></div>
   <p class="note">文字でのやり取りもできます（以前のおうちメモの「バックアップ・復元」でコピーした文字を貼り付けて「復元」）。</p>
@@ -288,7 +294,7 @@ const T = {
     inc:(i,d,ui) => { i.read = Math.max(0, (i.read||0) + d); if (i.read > (i.owned||0)) i.owned = i.read; if (d > 0 && i.status === '読みたい') i.status = '読書中';
       if (d > 0 && i.latest && i.read >= i.latest && i.status === '読書中') ui('最新刊まで追いつきました'); } },
   recipe:{ add:'レシピを追加', ph:'料理名・材料でさがす', color:'#2f9e44', key:'name',
-    fields:[{k:'name',l:'料理名',t:'text',req:1,w:1},URLF('リンク（インスタの投稿・クックパッドなど）'),{k:'cat',l:'分類',t:'sel',o:RC},{k:'fav',l:'お気に入り',t:'chk'},{k:'time',l:'調理時間（分）',t:'num',d:null},{k:'serv',l:'何人分',t:'num',d:null},{k:'ing',l:'材料（1行に1つ）',t:'area',w:1},{k:'steps',l:'作り方（1行に1手順）',t:'area',w:1},MEMOF],
+    fields:[{k:'name',l:'料理名',t:'text',req:1,w:1},URLF('リンク（インスタの投稿・クックパッドなど）'),{k:'_imp',t:'imp',w:1},{k:'cat',l:'分類',t:'sel',o:RC},{k:'fav',l:'お気に入り',t:'chk'},{k:'time',l:'調理時間（分）',t:'num',d:null},{k:'serv',l:'何人分',t:'num',d:null},{k:'ing',l:'材料（1行に1つ）',t:'area',w:1},{k:'steps',l:'作り方（1行に1手順）',t:'area',w:1},MEMOF],
     filters:{'すべて':ALL, 'お気に入り':i=>i.fav, '材料そろってる':i=>{ const c = check(i); return c.need > 0 && c.miss.length === 0; }, ...by('cat',RC)},
     sum: it => `<span><b>${it.length}</b> 品</span><span><b>${it.filter(i=>i.fav).length}</b> 品 お気に入り</span>`,
     sort:(a,b) => (b.fav-a.fav) || a.name.localeCompare(b.name,'ja'),
@@ -339,6 +345,7 @@ function migrate(s) {
   if (!Array.isArray(s.secs)) s.secs = [['stock','在庫'],['anime','アニメ'],['manga','マンガ'],['recipe','レシピ'],['passwords','パスワード']].map(([id,name]) => ({ id, name, on:true }));
   s.secs = s.secs.filter(x => x && (x.id in BUILT || (T[x.type] && s.c[x.id])));
   if (!s.secs.some(x => x.on)) s.secs[0].on = true;
+  if (!s.settings || typeof s.settings !== 'object') s.settings = {};
   s.v = 3; return s;
 }
 state = migrate(state);
@@ -468,6 +475,7 @@ function openDlg(id) {
     if (d.t === 'sel') return `<label${cls}>${d.l}<select id="${id}">${d.o.map(o => `<option${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
     if (d.t === 'area') return `<label${cls}>${d.l}<textarea id="${id}" rows="4">${esc(val)}</textarea></label>`;
     if (d.t === 'chk') return `<label class="chk"><input type="checkbox" id="${id}"${val?' checked':''}>${d.l}</label>`;
+    if (d.t === 'imp') return `<div class="w imp"><div class="acts" style="margin:0"><button type="button" class="sm" id="impUrl">URLから読み込む</button><button type="button" class="sm" id="impTxtBtn">文章を貼って読み込む</button></div><div id="impBox" hidden><textarea id="impTxt" rows="5" placeholder="インスタの投稿文などをコピーして貼り付け（「材料」「作り方」の見出しがあると正確に分かれます）" aria-label="レシピの文章"></textarea><button type="button" class="sm" id="impTxtGo" style="margin-top:6px">この文章から読み込む</button></div><div class="imsg" id="impMsg" role="status"></div></div>`;
     if (d.t === 'pw') return `<label${cls}>${d.l}<span class="pwrow"><input id="${id}" type="password" autocomplete="off" value="${esc(val)}"><button type="button" class="sm" id="pwShow">表示</button><button type="button" class="sm" id="pwGen">自動作成</button></span></label>`;
     const type = d.t === 'num' ? 'number" inputmode="decimal" min="0" step="any' : d.t === 'date' ? 'date' : d.t === 'url' ? 'text" inputmode="url" autocapitalize="off" autocomplete="off' : 'text';
     return `<label${cls}>${d.l}<input id="${id}" type="${type}" value="${esc(val)}"${d.req?' required':''}${d.list?` list="${d.list}"`:''}${d.ph?` placeholder="${esc(d.ph)}"`:''}></label>`;
@@ -478,7 +486,7 @@ function closeDlg() { $('dlg').classList.remove('on'); editing = null; }
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const C = cfg(sec), v = {};
-  for (const d of C.fields) { const el = $('f_' + d.k);
+  for (const d of C.fields) { if (d.t === 'imp') continue; const el = $('f_' + d.k);
     if (d.t === 'num') { const n = parseFloat(el.value); v[d.k] = isFinite(n) && n >= 0 ? n : d.d; }
     else if (d.t === 'chk') v[d.k] = el.checked;
     else if (d.t === 'url') v[d.k] = normUrl(el.value);
@@ -488,7 +496,91 @@ $('form').addEventListener('submit', async e => {
   if (editing) Object.assign(editing, v); else list().push({ id: uid('i'), ...v });
   closeDlg(); await commit(); toast(was ? '更新しました' : `「${v[C.key]}」を追加しました`);
 });
-$('fields').addEventListener('click', e => {
+/* ---------- recipe import ---------- */
+const decodeEnt = x => { const t = document.createElement('textarea'); t.innerHTML = String(x ?? ''); return t.value.replace(/<[^>]*>/g, '').replace(/\s+\n/g, '\n').trim(); };
+const isoMin = d => { const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/.exec(d || ''); if (!m) return null; const v = (+m[1]||0)*1440 + (+m[2]||0)*60 + (+m[3]||0); return v || null; };
+const firstNum = y => { const m = /(\d+(?:\.\d+)?)/.exec(Array.isArray(y) ? y.join(' ') : String(y ?? '')); return m ? +m[1] : null; };
+function findRecipe(o, depth = 0) {
+  if (!o || typeof o !== 'object' || depth > 6) return null;
+  if (Array.isArray(o)) { for (const x of o) { const r = findRecipe(x, depth + 1); if (r) return r; } return null; }
+  const t = o['@type']; if (t === 'Recipe' || (Array.isArray(t) && t.includes('Recipe'))) return o;
+  for (const k of ['@graph','mainEntity','itemListElement']) if (o[k]) { const r = findRecipe(o[k], depth + 1); if (r) return r; }
+  return null;
+}
+function stepsOf(ins) {
+  const out = [];
+  const walk = x => { if (!x) return; if (typeof x === 'string') { decodeEnt(x).split('\n').forEach(l => l.trim() && out.push(l.trim())); return; }
+    if (Array.isArray(x)) return x.forEach(walk);
+    if (x.itemListElement) { if (x.name) out.push('【' + decodeEnt(x.name) + '】'); return walk(x.itemListElement); }
+    walk(x.text || x.name || ''); };
+  walk(ins); return out.map(l => l.replace(/^(\d+[.．)）]|[①-⑳])\s*/, ''));
+}
+function fromHtml(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  for (const sc of doc.querySelectorAll('script[type="application/ld+json"]')) {
+    let j; try { j = JSON.parse(sc.textContent); } catch (e) { continue; }
+    const r = findRecipe(j); if (!r) continue;
+    return { name: decodeEnt(r.name), ing: (Array.isArray(r.recipeIngredient) ? r.recipeIngredient : r.recipeIngredient ? [r.recipeIngredient] : []).map(decodeEnt).filter(Boolean),
+      steps: stepsOf(r.recipeInstructions), time: isoMin(r.totalTime) || isoMin(r.cookTime), serv: firstNum(r.recipeYield), how: 'レシピ情報' };
+  }
+  const meta = n => (doc.querySelector(`meta[property="${n}"],meta[name="${n}"]`) || {}).content || '';
+  const title = decodeEnt(meta('og:title') || (doc.querySelector('title') || {}).textContent || '');
+  const desc = decodeEnt(meta('og:description') || meta('description'));
+  if (desc) { const r = fromText(desc); r.name = r.name || title; r.how = 'ページの説明文'; return r; }
+  return { name: title, ing: [], steps: [], how: 'タイトルのみ' };
+}
+function fromText(text) {
+  const lines = String(text).replace(/\r/g, '').split('\n').map(l => l.trim().replace(/^[①-⑳]/, c => (c.charCodeAt(0) - 0x245F) + '. ').normalize('NFKC').replace(/#\S+/g, '').trim());
+  let mode = '', name = '', serv = null; const ing = [], steps = [];
+  const isIngH = l => /^[【\[<《■●◆▼☆★◎・\s]*(材料|ざいりょう|用意するもの)/.test(l) && l.length <= 24;
+  const isStepH = l => /^[【\[<《■●◆▼☆★◎・\s]*(作り方|つくりかた|手順|レシピ|作りかた|調理方法)/.test(l) && l.length <= 24;
+  for (const l of lines) {
+    if (!l) continue;
+    if (isIngH(l)) { mode = 'i'; const m = /(\d+(?:\.\d+)?)\s*(人|名)/.exec(l); if (m) serv = +m[1]; continue; }
+    if (isStepH(l)) { mode = 's'; continue; }
+    if (mode === 'i') ing.push(l);
+    else if (mode === 's') steps.push(l.replace(/^(\d+[.．)）:]|[①-⑳]|step\s*\d+)\s*/i, ''));
+    else if (!name && l.length <= 40) name = l.replace(/^[【\[]|[】\]]$/g, '');
+  }
+  if (!ing.length && !steps.length) {
+    for (const l of lines) { if (!l || l === name) continue;
+      if (/^(\d+[.．)）]|[①-⑳])/.test(l)) steps.push(l.replace(/^(\d+[.．)）]|[①-⑳])\s*/, ''));
+      else if (/(\d|大さじ|小さじ|少々|適量|g$|ml$|個|本|枚)/.test(l) && l.length <= 30) ing.push(l); }
+  }
+  return { name, ing, steps, serv, how: '文章' };
+}
+async function fetchPage(url) {
+  const enc = encodeURIComponent(url), list = [];
+  if (state.settings.proxy) list.push(state.settings.proxy + '/?url=' + enc);
+  list.push('https://api.allorigins.win/raw?url=' + enc, 'https://api.codetabs.com/v1/proxy?quest=' + enc);
+  for (const p of list) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
+    try { const r = await fetch(p, { signal: ac.signal }); clearTimeout(tm); if (!r.ok) continue; const t = await r.text(); if (t && t.length > 200) return t; } catch (e) { clearTimeout(tm); }
+  }
+  throw new Error('fetch');
+}
+function applyImport(r) {
+  const msg = $('impMsg'); msg.className = 'imsg';
+  if (!r.ing.length && !r.steps.length) { msg.className = 'imsg bad'; msg.textContent = '材料や作り方が見つかりませんでした。' + (r.name ? '料理名だけ入れました。' : '') + 'ページの文章をコピーして「文章を貼って読み込む」を試してください。'; if (r.name && !$('f_name').value.trim()) $('f_name').value = r.name; return; }
+  if (r.name && !$('f_name').value.trim()) $('f_name').value = r.name;
+  if (r.ing.length) $('f_ing').value = r.ing.join('\n');
+  if (r.steps.length) $('f_steps').value = r.steps.join('\n');
+  if (r.time && !$('f_time').value) $('f_time').value = r.time;
+  if (r.serv && !$('f_serv').value) $('f_serv').value = r.serv;
+  msg.className = 'imsg good'; msg.textContent = `読み込みました（材料 ${r.ing.length}行・作り方 ${r.steps.length}手順、${r.how}から）。内容を確認して「保存」してください。`;
+}
+$('fields').addEventListener('click', async e => {
+  if (e.target.id === 'impTxtBtn') { $('impBox').hidden = !$('impBox').hidden; if (!$('impBox').hidden) $('impTxt').focus(); return; }
+  if (e.target.id === 'impTxtGo') { const t = $('impTxt').value.trim(); if (!t) { $('impMsg').textContent = '文章を貼り付けてください'; return; } applyImport(fromText(t)); return; }
+  if (e.target.id === 'impUrl') {
+    const u = safeUrl(normUrl($('f_url').value)), msg = $('impMsg'), b = e.target;
+    if (!u) { msg.className = 'imsg bad'; msg.textContent = '先に「リンク」の欄にURLを貼ってください'; $('f_url').focus(); return; }
+    b.disabled = true; msg.className = 'imsg'; msg.textContent = '読み込み中…（10秒ほどかかることがあります）';
+    try { applyImport(fromHtml(await fetchPage(u))); }
+    catch (x) { msg.className = 'imsg bad'; msg.textContent = 'ページを読み込めませんでした。時間をおいて試すか、ページの文章をコピーして「文章を貼って読み込む」を使ってください。'; }
+    b.disabled = false; return;
+  }
+
   if (e.target.id === 'pwShow') { const i = $('f_pass'); i.type = i.type === 'password' ? 'text' : 'password'; e.target.textContent = i.type === 'password' ? '表示' : '隠す'; }
   if (e.target.id === 'pwGen') { const i = $('f_pass'); i.value = genPw(); i.type = 'text'; $('pwShow').textContent = '隠す'; }
 });
@@ -577,8 +669,9 @@ $('mgAdd').addEventListener('click', () => {
 
 /* ---------- backup ---------- */
 let bkArmed = false;
-$('bkBtn').addEventListener('click', () => { $('bkTxt').value = JSON.stringify(state); $('bkErr').textContent = ''; bkArmed = false; $('bkLoad').textContent = '復元'; $('bk').classList.add('on'); });
+$('bkBtn').addEventListener('click', () => { $('pxUrl').value = state.settings.proxy || ''; $('bkTxt').value = JSON.stringify(state); $('bkErr').textContent = ''; bkArmed = false; $('bkLoad').textContent = '復元'; $('bk').classList.add('on'); });
 $('bkClose').addEventListener('click', () => $('bk').classList.remove('on'));
+$('pxSave').addEventListener('click', () => { const v = $('pxUrl').value.trim(); state.settings.proxy = v ? normUrl(v).replace(/\/+$/, '') : ''; save(); toast(v ? '中継URLを保存しました' : '中継URLを空にしました'); });
 $('bkFile').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(state)], { type: 'application/json' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'ouchimemo-backup-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
