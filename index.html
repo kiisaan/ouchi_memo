@@ -49,6 +49,21 @@ h1{margin:0;font-size:clamp(26px,6vw,36px);line-height:1.05;font-weight:800;over
 </div></header>
 
 <style>
+.extra{padding:14px 0 0}
+.shop{background:var(--soft);border-radius:16px;padding:14px 16px}
+.shop h2{margin:0;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shop h2 .cnt{background:var(--low);color:#fff;border-radius:10px;font-size:13px;padding:0 8px}
+.shop ul{margin:8px 0 10px;padding-left:1.2em}
+.shop li{margin:2px 0}
+.shop .note{margin:0}
+</style>
+<section class="extra" id="extra" hidden><div class="wrap"><div class="shop">
+  <h2>買い物リスト<span class="cnt" id="shopCnt"></span></h2>
+  <ul id="shopList"></ul>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="sm" id="copyShop">リストをコピー</button><span class="note">「これ以下になったら買う」まで減った品目が自動で並びます</span></div>
+</div></div></section>
+
+<style>
 .tbar{display:flex;align-items:center;gap:8px;padding:14px 0 6px}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
 .tabs button,.org{flex:none;height:40px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:14px;font-weight:700}
@@ -95,18 +110,8 @@ a.nm svg{width:15px;height:15px;vertical-align:-2px;margin-left:3px}
   <div class="list" id="list"></div>
 </main>
 
-<style>
-.extra{background:var(--soft);padding:22px 0 26px}
-.extra h2{margin:0 0 4px;font-size:22px}
-.extra ul{margin:10px 0 14px;padding-left:1.2em}
-.foot{padding:18px 0;font-size:13px;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-</style>
-<section class="extra" id="extra" hidden><div class="wrap">
-  <h2>買い物リスト</h2>
-  <p class="note">数が「これ以下になったら買う」まで減った品目が自動で並びます。</p>
-  <ul id="shopList"></ul>
-  <button class="sm" id="copyShop">リストをコピー</button>
-</div></section>
+
+<style>.foot{padding:18px 0;font-size:13px;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}</style>
 <div class="wrap foot"><button class="sm" id="mgBtn2">帳面を編集</button><button class="sm" id="bkBtn">設定・バックアップ</button><span id="pwLockArea"></span></div>
 
 <style>
@@ -391,6 +396,7 @@ function render() {
     : `<div class="empty">${items.length ? '該当するものがありません' : 'まだ何もありません。上の「＋ ' + esc(C.add) + '」から登録しましょう'}</div>`;
   if (sec === 'stock') {
     const lows = state.inv.filter(isLow);
+    $('shopCnt').textContent = lows.length ? lows.length + '品' : ''; $('shopCnt').hidden = !lows.length;
     $('shopList').innerHTML = lows.length ? lows.map(i => `<li>${esc(i.name)}（残り ${fmt(i.qty)}${esc(i.unit||'個')}）</li>`).join('') : '<li>いまは足りないものはありません</li>';
   }
 }
